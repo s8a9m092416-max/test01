@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>等值分數配對</title><style>
+:root{--bg:#fffaf0;--fg:#2b2b2b;--cd:#fff;--ac:#e8590c;--ln:#e0d6c2;--ok:#2f9e44;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c1a17;--fg:#f1ece2;--cd:#2a2723;--ln:#4a443b;--ac:#ff922b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1c1a17;--fg:#f1ece2;--cd:#2a2723;--ln:#4a443b;--ac:#ff922b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+#app{max-width:720px;margin:auto;padding:12px}h1{font-size:22px;margin:4px 0}h3{margin:12px 0 4px;font-size:15px}
+button,select{font:inherit;color:inherit;background:var(--cd);border:2px solid var(--ln);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.4}.pr{background:var(--ac);color:#fff;border-color:var(--ac)}
+.top{background:var(--cd);border:2px solid var(--ln);border-radius:10px;padding:6px 10px}
+.bars>div{display:flex;align-items:center;gap:6px;margin:3px 0}.bars span{width:110px;font-size:14px}.bar{flex:1;height:12px;background:var(--ln);border-radius:6px;overflow:hidden}.bar u{display:block;height:100%;background:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.cd{width:58px;padding:6px 0;text-align:center;font-size:20px;font-weight:700}.cd.on{border-color:var(--ac);background:var(--ac);color:#fff;transform:translateY(-4px)}
+.f i{display:block;font-style:normal;line-height:1.2}.f i:first-child{border-bottom:2px solid currentColor;margin:0 8px 2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.log{font-size:14px;opacity:.85;border-top:1px dashed var(--ln);padding-top:6px}
+#m{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}#m[hidden]{display:none}
+.bx{background:var(--bg);border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:85vh;overflow:auto}.bs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.set label{display:block;margin:8px 0}.ik{color:var(--ac);text-decoration:underline;cursor:pointer;font-weight:700}
+</style></head><body><div id="app"></div><div id="m" hidden></div><script>
+const $=s=>document.querySelector(s),sleep=t=>new Promise(r=>setTimeout(r,t)),R=n=>Math.random()*n|0;
+const sf=a=>{a=[...a];for(let i=a.length;--i>0;){let j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gc=(a,b)=>b?gc(b,a%b):a,eq=(a,b)=>a.n*b.d==b.n*a.d,fr=c=>`<span class="f"><i>${c.n}</i><i>${c.d}</i></span>`;
+const FAM=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5]];
+const IT=[["🧩","挑戰題","答對 +2 分"],["🔥","雙倍挑戰","答對 +4 分,答錯 −1 分"],["✌️","雙倍配對","下一次配對成功得 2 分"],["⚡","行動點 +2","馬上多 2 點行動點"],["⏸️","暫停對手","指定一位對手跳過下回合"],["🛡️","護盾","擋下一次暫停"],["📦","補給箱","抽 2 張牌"],["🌪️","大風吹","換掉全部公用牌"],["🍀","幸運星","直接 +1 分"],["👀","眼明手快","下一次配對不花行動點"]];
+const Q=[
+["1/2 = ?/6",["2","3","4","6"],1,"分子分母同乘 3,1×3=3、2×3=6。常見迷思:只乘分母、忘了分子也要乘。"],
+["2/3 = 8/?",["9","10","12","11"],2,"2×4=8,所以分母 3×4=12。常見迷思:以為分子加 6,分母也加 6。"],
+["6/9 化成最簡分數是?",["3/4","2/3","1/3","3/2"],1,"分子分母同除以 3,得 2/3。"],
+["下列哪一個和 3/4 一樣大?",["6/7","3/8","9/12","4/5"],2,"3×3=9、4×3=12。6/7 是同時加 3,這樣大小會改變。"],
+["4/6 和下列哪個一樣大?",["4/9","2/3","3/2","1/3"],1,"同除以 2 得 2/3。3/2 的分子分母顛倒了,是不同的數。"],
+["10/15 = 2/?",["5","4","3","2"],2,"10÷5=2,所以 15÷5=3。"],
+["要讓兩個分數一樣大,可以怎麼做?",["分子分母同加一個數","分子分母同乘(或同除)一個不是 0 的數","只把分母乘 2","只把分子乘 2"],1,"同乘或同除相同的數,大小才不會變;同加會改變大小。"],
+["5/10 和 1/2 的大小關係是?",["5/10 較大","1/2 較大","一樣大","無法比較"],2,"5/10 同除以 5 就是 1/2,分母較大不代表分數較大。"],
+["哪一組不相等?",["1/3 = 2/6","2/5 = 4/10","3/4 = 6/9","1/5 = 3/15"],2,"3/4 = 6/8。6/9 其實是 2/3。"],
+["12/16 化成最簡分數是?",["6/8","3/4","4/5","2/3"],1,"同除以 4 得 3/4。6/8 還可以再約分,不是最簡。"],
+["1/4 = 25/?",["50","75","100","125"],2,"1×25=25,所以 4×25=100。"],
+["3/5 = ?/20",["8","10","15","12"],3,"5×4=20,所以 3×4=12。"],
+["下列哪個分數不等於 1/2?",["4/8","5/10","3/5","6/12"],2,"3/5 比 1/2 大。一半是分子剛好是分母的一半。"],
+["小明吃 2/8 個披薩,小華吃 1/4 個,誰吃得多?",["小明","小華","一樣多","無法比較"],2,"2/8 同除以 2 就是 1/4,所以一樣多。"]];
+const lk=x=>`<a class="ik" onclick="ii(${x})">${IT[x][0]}${IT[x][1]}</a>`;function ii(x){ask(`<h3>${IT[x][0]} ${IT[x][1]}</h3><p>${IT[x][2]}</p>`,['知道了'])}
+let S,O={lv:1,hide:0};const cp=()=>S.ps[S.cur];
+function mk(){let c=[];FAM.forEach(([n,d])=>{for(let k=1;k<=12;k++)c.push({n:n*k,d:d*k})});return sf(c)}
+function dr(){if(!S.deck.length){S.deck=sf(S.disc);S.disc=[]}return S.deck.pop()}
+const lg=t=>S.lg.push(t);
+function ask(h,b){return new Promise(r=>{const m=$('#m');m.innerHTML=`<div class="bx">${h}<div class="bs">${b.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}</div></div>`;m.hidden=false;m.onclick=e=>{const i=e.target.dataset.i;if(i!=null){m.hidden=true;r(+i)}}})}
+function menu(){$('#app').innerHTML=`<h1>🧮 等值分數配對</h1><p>用手牌去配對場上一樣大的公用牌,配對成功 +1 分。每回合 2 點行動點,先得 10 分的玩家獲勝,不限回合數。每回合可免費抽 1 個道具。</p><div class="set"><label>模式 <select id="ty"><option value="s">單人對機器人</option><option value="m">多人輪流</option></select></label><label>數量(機器人最多 3 個;多人 2~4 隊) <select id="nn"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>機器人難度 <select id="lv"><option value="0">簡單</option><option value="1" selected>普通</option><option value="2">困難</option></select></label></div><button class="pr" onclick="go()">開始遊戲</button>`}
+function go(){const t=$('#ty').value,n=+$('#nn').value;O.lv=+$('#lv').value;O.hide=0;
+const nm=t=='s'?['你',...Array.from({length:Math.min(n,3)},(_,i)=>'🤖機器人'+(i+1))]:Array.from({length:Math.max(n,2)},(_,i)=>'第'+(i+1)+'隊');
+S={ps:nm.map(x=>({name:x,bot:t=='s'&&x!='你',sc:0,hand:[],items:[],ap:0})),deck:mk(),disc:[],board:[],rd:1,cur:0,lg:['遊戲開始!'],busy:0,sh:null,sb:null};
+S.ps.forEach(p=>{for(let i=0;i<5;i++)p.hand.push(dr())});S.board=[0,1,2,3,4,5].map(dr);st()}
+function rd(){if(S.over)return;if(S.ps.some(x=>x.sc>=10)){fin();return}const p=cp(),h=!p.bot&&!S.busy;
+$('#app').innerHTML=`<h1>🧮 等值分數配對</h1><div class="top">第 ${S.rd} 輪 · 先得 10 分獲勝 · 輪到 <b>${p.name}</b> · ⚡行動點 ${p.ap}${p.dbl?' · ✌️雙倍':''}${p.fast?' · 👀免費':''}</div>`+
+(O.hide?'':`<div class="bars">${S.ps.map(x=>`<div><span>${x.name}${x.shield?'🛡️':''}${x.skip?'⏸️':''}</span><div class="bar"><u style="width:${Math.min(100,x.sc*10)}%"></u></div><b>${x.sc}</b></div>`).join('')}</div>`)+
+`<h3>公用牌(點一張)</h3><div class="row">${S.board.map((c,i)=>`<button class="cd ${S.sb===i?'on':''}" onclick="pb(${i})">${fr(c)}</button>`).join('')}</div><h3>${p.name}的手牌 (${p.hand.length}) · 道具 ${p.items.length}/4</h3>`+
+(p.bot?'<p>🤖 思考中…</p>':`<div class="row">${p.hand.map((c,i)=>`<button class="cd ${S.sh===i?'on':''}" onclick="ph(${i})">${fr(c)}</button>`).join('')}</div>`)+
+`<div class="acts"><button onclick="sw()" ${h?'':'disabled'}>🔄 換牌(1點)</button><button onclick="bag()" ${h?'':'disabled'}>🎒 道具欄 (${p.items.length})</button><button onclick="gi()" ${h&&!p.drew?'':'disabled'}>🎲 抽道具(免費)</button><button class="pr" onclick="et()" ${h?'':'disabled'}>⏭ 結束回合</button><button onclick="eg()" ${p.bot?'disabled':''}>🏁 結束遊戲</button></div><div class="log">${S.lg.slice(-5).join('<br>')}</div>`}
+async function ph(i){if(S.busy||cp().bot)return;S.sh=S.sh===i?null:i;await ck()}
+async function pb(i){if(S.busy||cp().bot)return;S.sb=S.sb===i?null:i;await ck()}
+async function ck(){if(S.sh!=null&&S.sb!=null)await mt(cp(),S.sh,S.sb,1);else rd()}
+async function mt(p,hi,bi,ui){
+if(ui&&p.ap<1&&!p.fast){S.sh=S.sb=null;rd();return ask('行動點用完了,請按「結束回合」。',['好'])}
+S.busy=1;const h=p.hand[hi],b=S.board[bi];if(p.fast)p.fast=0;else p.ap--;
+if(eq(h,b)){const pt=p.dbl?2:1;p.dbl=0;p.sc+=pt;S.disc.push(h,b);p.hand.splice(hi,1);S.board[bi]=dr();lg(`${p.name} 配對成功 +${pt}`)}
+else{lg(`${p.name} 配對失敗`);if(ui){const a=gc(h.n,h.d),c=gc(b.n,b.d);await ask(`<h3>❌ 不一樣大</h3><p>${h.n}/${h.d} 的最簡分數是 ${h.n/a}/${h.d/a};${b.n}/${b.d} 的最簡分數是 ${b.n/c}/${b.d/c}。兩個不同,所以沒有得分(行動點已用掉)。</p>`,['知道了'])}}
+S.sh=S.sb=null;S.busy=0;rd();if(ui)await ae()}
+async function sw(){const p=cp();if(S.busy||p.bot)return;if(S.sh==null)return ask('先點一張手牌,再按「換牌」。',['好']);if(p.ap<1)return ask('行動點用完了。',['好']);p.ap--;S.disc.push(p.hand[S.sh]);p.hand[S.sh]=dr();S.sh=null;lg(p.name+' 換了一張牌');rd();await ae()}
+function di(p){p.drew=1;if(p.items.length>=4)return lg(p.name+' 的道具欄滿了');const x=R(10);p.items.push(x);lg(`${p.name} 抽到 ${lk(x)}`)}
+function gi(){const p=cp();if(S.busy||p.bot||p.drew)return;di(p);rd()}
+async function bag(){const p=cp();if(S.busy||p.bot)return;if(!p.items.length)return ask('道具欄是空的,先抽道具吧。',['好']);
+const i=await ask('<h3>🎒 道具欄(使用花 1 點行動點)</h3>'+p.items.map(x=>`<p>${IT[x][0]} <b>${IT[x][1]}</b>:${IT[x][2]}</p>`).join(''),[...p.items.map(x=>IT[x][0]+IT[x][1]),'關閉']);if(i<p.items.length){S.busy=1;await use(p,i);S.busy=0;rd();await ae()}}
+async function use(p,k){if(p.ap<1){if(!p.bot)await ask('行動點不足。',['好']);return}
+const x=p.items.splice(k,1)[0];p.ap--;S.sh=S.sb=null;lg(`${p.name} 使用 ${lk(x)}`);
+if(x<2)await qz(p,x?4:2,x?-1:0);else if(x==2)p.dbl=1;else if(x==3)p.ap+=2;
+else if(x==4){const os=S.ps.filter(o=>o!=p);let t=os[R(os.length)];if(!p.bot)t=os[await ask('<h3>⏸️ 暫停哪一位?</h3>',os.map(o=>o.name))];if(t.shield){t.shield=0;lg(t.name+' 的護盾擋下暫停')}else{t.skip=1;lg(t.name+' 下回合被暫停')}}
+else if(x==5)p.shield=1;else if(x==6)p.hand.push(dr(),dr());else if(x==7){S.disc.push(...S.board);S.board=[0,1,2,3,4,5].map(dr)}else if(x==8)p.sc++;else p.fast=1}
+async function qz(p,w,l){const q=Q[R(Q.length)];let ok;
+if(p.bot)ok=Math.random()<[.5,.75,.95][O.lv];else{const i=await ask(`<h3>🧩 挑戰題</h3><p>${q[0]}</p>`,q[1]);ok=i==q[2];await ask(`<h3>${ok?'✅ 答對!':'❌ 答錯'}</h3><p>${q[3]}</p>`,['好'])}
+p.sc=Math.max(0,p.sc+(ok?w:l));lg(`${p.name} ${ok?'答對 +'+w:'答錯 '+(l?l:'0')}`)}
+async function st(){const p=cp();S.sh=S.sb=null;p.ap=2;p.drew=0;
+if(p.skip){p.skip=0;lg(p.name+' 被暫停,跳過');rd();if(p.bot)await sleep(1200);else await ask(`⏸️ ${p.name} 被暫停,這回合跳過。`,['好']);S.busy=0;return et()}
+p.hand.push(dr());rd();if(p.bot)await bt(p)}
+async function bt(p){S.busy=1;await sleep(700);di(p);rd();
+while(p.ap>0&&!S.over){await sleep(700);if(S.over)break;
+if(p.items.length&&Math.random()<.5){const k=R(p.items.length);if(!(p.items[k]==5&&p.shield)){await use(p,k);rd();continue}}
+let pr=null;p.hand.forEach((h,i)=>S.board.forEach((b,j)=>{if(!pr&&eq(h,b))pr=[i,j]}));
+if(pr&&Math.random()<[.45,.75,1][O.lv])await mt(p,pr[0],pr[1],0);else{p.ap--;S.disc.push(p.hand[0]);p.hand[0]=dr();lg(p.name+' 換牌')}
+S.busy=1;rd()}
+await sleep(500);S.busy=0;await et()}
+async function ae(){const p=cp();if(S.over||p.bot||p.ap>0||p.fast)return;S.busy=1;lg(p.name+' 行動點用完,自動結束回合');rd();await sleep(900);await et(1)}
+async function et(f){const p=cp();if(S.over)return;if(S.busy&&!p.bot&&!f)return;S.busy=1;
+while(p.hand.length>7){const i=p.bot?0:await ask('<h3>手牌超過 7 張</h3><p>選一張丟掉:</p>',p.hand.map(c=>c.n+'/'+c.d));S.disc.push(p.hand.splice(i,1)[0])}
+S.disc.push(S.board.shift());S.board.push(dr());S.busy=0;S.cur++;
+if(S.cur>=S.ps.length){S.cur=0;S.rd++}
+await st()}
+async function eg(){if(S.busy)return;if(await ask('確定要結束遊戲並結算嗎?',['確定結束','繼續玩'])==0)fin()}
+function fin(){S.over=1;S.busy=1;const s=[...S.ps].sort((a,b)=>b.sc-a.sc),m=s[0].sc;
+$('#app').innerHTML=`<h1>🏆 遊戲結束</h1><div class="bars">${s.map(x=>`<div><span>${x.name}</span><div class="bar"><u style="width:${Math.min(100,x.sc*10)}%"></u></div><b>${x.sc}</b></div>`).join('')}</div><p>勝利:<b>${s.filter(x=>x.sc==m).map(x=>x.name).join('、')}</b></p><button class="pr" onclick="menu()">再玩一次</button>`}
+menu();
+</script></body></html>
